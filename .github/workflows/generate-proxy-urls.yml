@@ -1,9 +1,9 @@
 name: Generate proxy URLs
 
 on:
-  push:
-    paths:
-      - 'protocols/*.txt'
+  workflow_run:
+    workflows: ["Sync countries and protocols from upstream"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -11,10 +11,14 @@ permissions:
 
 jobs:
   generate:
+    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
     runs-on: ubuntu-latest
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          ref: main
 
       - name: Generate URL-formatted proxy lists
         run: python3 scripts/generate-proxy-urls.py
@@ -30,4 +34,4 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add protocols/urls
           git commit -m "Generate URL-formatted proxy lists"
-          git push
+          git push origin HEAD:main
