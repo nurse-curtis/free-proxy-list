@@ -1,0 +1,37 @@
+name: Sync countries and protocols from upstream
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out this fork
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Fetch upstream directories
+        run: |
+          git remote add upstream https://github.com/iplocate/free-proxy-list.git
+          git fetch upstream main
+          git restore --source=upstream/main --staged --worktree -- countries protocols
+
+      - name: Commit and push changes
+        run: |
+          if git diff --cached --quiet -- countries protocols; then
+            echo "Countries and protocols are already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Sync countries and protocols from upstream" -- countries protocols
+          git push origin HEAD:main
