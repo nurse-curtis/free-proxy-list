@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOLS_DIR = ROOT / "protocols"
-OUTPUT_DIR = PROTOCOLS_DIR / "urls"
+OUTPUT_DIR = ROOT / "urls"
 
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
